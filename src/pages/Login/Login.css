@@ -1,0 +1,97 @@
+.login
+{
+    height: 100vh;
+    background-image:linear-gradient(#0000007e,#0000007e),
+     url(C:\Users\peter\OneDrive\Documents\Netflix_CLone\src\assets\background_banner.jpg);
+    padding: 20px 8%;
+
+}
+.login-logo
+{
+    width: 150px;
+}
+.login-form
+{
+    max-width: 400px;
+    width: 100%;
+    
+    margin: 0 auto;
+    padding: 60px;
+    background-color: #000000b3;
+    border-radius: 4px;
+    margin: auto;
+}
+.login-form h1
+{
+    font-size: 30px;
+    margin-bottom: 20px;
+    font-weight: 600;
+}
+.login-form input
+{
+    width: 100%;
+    height: 50px;
+    background: #333;
+    color: white;
+    margin: 12px 0;
+    border: 0;
+    outline: 0;
+    border-radius: 4px;
+    padding: 16px 20px;
+    font-size: 16px;
+    font-weight: 500;
+
+}
+.login-form input::placeholder
+{
+    font-weight: 100%;
+
+    font-size: 16px;
+}
+.login-form button
+{
+    width: 100%;
+    height: 50px;
+    background: #e50914;
+    color: white;
+    border: 0;
+    outline: 0;
+    border-radius: 4px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+}
+.form-help
+{
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 14px;
+    color: #888;
+}
+.remember
+{
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+.remember input
+{
+    width: 20px;
+    height: 20px;
+    cursor: pointer;
+}
+
+.form-switch
+{
+    margin-top: 40px;
+    color: #737373;
+}
+.form-switch span
+{
+    margin-left: 6px;
+    color: #fff;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: underline;
+}
