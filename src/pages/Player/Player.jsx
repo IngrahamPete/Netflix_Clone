@@ -1,67 +1,54 @@
-import React, { useEffect ,useState} from 'react'
-import { useParams,useNavigate } from 'react-router-dom'; // Import useParams to get the video ID from the URL  
-import './Player.css'; // Assuming you have a CSS file for styling
+import { useEffect, useState } from 'react'
+import { useParams,useNavigate } from 'react-router-dom';
+import './Player.css';
 import back_arrow_icon from '../../assets/back_arrow_icon.png'
-
-
-
-
-
-
-
 
 const Player = () => {
 
-  const navigate = useNavigate(); // Import useNavigate to programmatically navigate
+  const navigate = useNavigate();
 
-  const {id}= useParams(); // Get the video ID from the URL parameters
-  // Assuming you're using react-router-dom to get the video ID from the URL
-  const [apiData, setApiData] = useState({
-    //Data from API Stores here
-      name:"",
-      keyz:"",
-      published_at:"",
-      typeof:"",
-    
-    });
+  const {id}= useParams();
 
+  const [apiData, setApiData] = useState(null);
+  const [message, setMessage] = useState('Loading trailer…');
 
-    const options = {
-      method: 'GET',
-      headers: {
-        accept: 'application/json',
-        Authorization: 'Bearer eyJhbGciOiJIUzI1NiJ9.eyJhdWQiOiI4NDNiNTVjZmFiNTA4YjJlMDUxZTdmYWM2M2VkNDM1YyIsIm5iZiI6MTc0NDk2OTQyNC4wODE5OTk4LCJzdWIiOiI2ODAyMWVkMDJjODVlNzk2NjM5OWE4YzEiLCJzY29wZXMiOlsiYXBpX3JlYWQiXSwidmVyc2lvbiI6MX0.VMxx0Bmk71FF9s09qaO-KHUjKawZTIor5P_NSr3F7Ys'
-      }
-    };
-    
-     // State to store API data
-    
-    useEffect(() => {
-      // This effect runs once when the component mounts
-      //to get the video data for the player
-      fetch(`https://api.themoviedb.org/3/movie/${id}/videos?language=en-US`, options)
-      .then(res => res.json())
-      .then(res => setApiData(res.results[0])) // Assuming the first result is the one you want
-      .catch(err => console.error(err));
-    
-      
-      // You can fetch data or perform any setup here if needed
-    },[]); // Empty dependency array means this effect runs once when the component mounts
-    
+  useEffect(() => {
+    const controller = new AbortController();
+    setApiData(null);
+    setMessage('Loading trailer…');
+    fetch(`/api/movies/${encodeURIComponent(id)}/videos`, { signal: controller.signal })
+      .then(response => {
+        if (!response.ok) throw new Error('Video request failed');
+        return response.json();
+      })
+      .then(({ results }) => {
+        if (controller.signal.aborted) return;
+        const video = results.find(item => item.site === 'YouTube' && item.type === 'Trailer' && item.key);
+        if (video) setApiData(video);
+        else setMessage('No trailer available for this title.');
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setMessage('Could not load the trailer.');
+      });
+    return () => controller.abort();
+  }, [id]);
+
   return (
     <div>
       <div className="player">
         <img src={back_arrow_icon} alt="" onClick={()=>{navigate(-1)}} />
-        <iframe width='90%' height ='90%' src={`https://www.youtube.com/embed/${apiData.key}`}
-         title="Trailer" frameBorder="0" allowFullScreen></iframe>
-        <div className="player-info">
-          <p> {apiData.published_at.slice(0,10)}</p>
-          <p>{apiData.name}</p>
-          <p>{apiData.type}</p>
+        {apiData ? <>
+          <iframe width='90%' height ='90%' src={`https://www.youtube.com/embed/${apiData.key}`}
+           title="Trailer" frameBorder="0" allowFullScreen></iframe>
+          <div className="player-info">
+            <p> {apiData.published_at?.slice(0,10)}</p>
+            <p>{apiData.name}</p>
+            <p>{apiData.type}</p>
 
-        </div>
+          </div>
+        </> : <p role="status">{message}</p>}
       </div>
-      
+
     </div>
   )
 }
